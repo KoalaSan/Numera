@@ -1,0 +1,28 @@
+name: Publish verified Numera v0.1.1
+on:
+  push:
+    branches: ['release/icons-v0.1.1']
+    paths: ['.github/workflows/publish-icons-v0.1.1.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch signed build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: KoalaSan/Numera
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/KoalaSan/Numera/commits/HEAD --jq .sha)" = "14f7df4b51443e2a944026c2810744050ef71452"
+          test "$(gh release view --json tagName --jq .tagName)" = "v0.1.0"
+          gh run download 53147712580 --name "Numera-signed-release-candidate-2" --dir candidate
+          cp "$(find candidate -name 'Numera-0.1.1.apk')" .
+          cp "$(find candidate -name update.json)" .
+          echo '8847a6d040aca7bcc68d40177057ecbad03c52a704efd982463093a88e04b3ed  Numera-0.1.1.apk' > SHA256SUMS.txt
+          echo '962e6500453086be2c00a62c4b4ad786a8575d4b658fadc87880cf77795080f8  update.json' >> SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.1.1 Numera-0.1.1.apk update.json SHA256SUMS.txt --target 14f7df4b51443e2a944026c2810744050ef71452 --title 'Numera 0.1.1' --notes 'Nuevo icono adaptativo de estilo gótico y variante monocromática para Android 13 y posteriores. Se conserva la firma anterior.'
+          gh release view v0.1.1 --json assets --jq '.assets[].digest' | grep -Fx 'sha256:8847a6d040aca7bcc68d40177057ecbad03c52a704efd982463093a88e04b3ed'
