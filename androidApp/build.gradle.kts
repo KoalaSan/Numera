@@ -82,6 +82,8 @@ android {
     }
     release {
       initWith(getByName("debug"))
+      // Do not inherit the implicit Android debug signing key. Sign only in the authorized candidate workflow.
+      signingConfig = null
       isDebuggable = false
       isMinifyEnabled = true
       isShrinkResources = true

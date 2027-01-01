@@ -25,7 +25,9 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0'
       - uses: gradle/actions/setup-gradle@v4
       - name: Test release preparation and integration
-        run: python3 -m unittest discover -s scripts/tests -v
+        run: |
+          python3 -m unittest discover -s scripts/tests -v
+          python3 scripts/check_release_version.py
       - name: Assemble unsigned release
         run: bash gradlew :androidApp:assembleRelease --no-daemon
       - name: Align, sign, and verify candidate with persistent Numera key

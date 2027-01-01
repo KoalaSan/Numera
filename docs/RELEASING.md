@@ -17,8 +17,8 @@ Configure también la **variable** `NUMERA_CERT_SHA256` con la huella SHA-256 pr
 
 ## Flujo de preparación
 
-1. Actualice `versionCode` (siempre creciente) y `versionName` en `gradle/libs.versions.toml`. Revise cambios, pruebas y compilación debug.
-2. En la acción **Prepare signed Numera release candidate**, seleccione manualmente `master`. Su ejecución es explícita; no comienza por un push o por una etiqueta. El trabajo requiere el entorno `numera-release`.
+1. Actualice `versionCode` (siempre creciente) y `versionName` en `gradle/libs.versions.toml`. Revise cambios, pruebas y compilación debug. La acción **Validate unsigned Numera production build** comprueba la compilación minificada, el paquete final, la ausencia de modo debug y el ascenso de ambos campos de versión respecto de las Releases estables anteriores. Su APK sin firma es sólo un intermedio; no se instala ni publica.
+2. La comprobación de versiones consulta exclusivamente las releases públicas de Numera y sus archivos `update.json`. Si una release previa carece de metadata válida, el flujo falla de forma segura para evitar una versión que no pueda actualizarse. En la acción **Prepare signed Numera release candidate**, seleccione manualmente `master`. Su ejecución es explícita; no comienza por un push o por una etiqueta. El trabajo requiere el entorno `numera-release`.
 3. Se compila el APK release sin firma, se alinea para páginas de 16 KiB, se firma con la clave autorizada y `scripts/make_update.py` verifica paquete, versión estable, firma y SHA-256 del archivo. Si hay una discrepancia no se produce artefacto.
 4. El artefacto contiene exclusivamente `Numera-<versión>.apk` y `update.json`. Revise ambos y pruebe una instalación y actualización real sobre una versión anterior firmada con la misma identidad. Una comprobación de firma en CI no sustituye esa prueba.
 5. Sólo después de aprobarlos, publique manualmente esos dos archivos en una Release **estable** del repositorio Numera etiquetada `v<versión>`. El nombre del APK debe conservarse, porque lo referencia `update.json`. La acción no publica releases, no tiene permisos de escritura y no distribuye la clave privada.
