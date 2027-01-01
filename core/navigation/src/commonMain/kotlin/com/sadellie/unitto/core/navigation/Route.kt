@@ -123,4 +123,4 @@ val graphRoutes = (mainDrawerItems + additionalDrawerItems).map { it.topLevelRou
 
 fun deepLink(graphRoute: TopLevelRoute): String = "$NAVIGATION_BASE_URI/${graphRoute.routeId}"
 
-private const val NAVIGATION_BASE_URI = "app://com.sadellie.unitto"
+private const val NAVIGATION_BASE_URI = "app://es.koalasan.numera"

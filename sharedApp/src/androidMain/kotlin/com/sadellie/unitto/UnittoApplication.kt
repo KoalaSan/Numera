@@ -19,6 +19,7 @@
 package com.sadellie.unitto
 
 import android.app.Application
+import es.koalasan.suite.report.SuiteReports
 import com.sadellie.unitto.core.database.unittoDatabaseModule
 import com.sadellie.unitto.core.datastore.dataStoreModule
 import com.sadellie.unitto.feature.bodymass.bodyMassModule
@@ -36,6 +37,11 @@ import org.koin.dsl.koinConfiguration
 
 @OptIn(KoinExperimentalAPI::class)
 class UnittoApplication : Application(), KoinStartup {
+  override fun onCreate() {
+    super.onCreate()
+    SuiteReports.install(applicationContext)
+  }
+
   override fun onKoinStartup() = koinConfiguration {
     androidContext(this@UnittoApplication)
     lazyModules(

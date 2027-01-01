@@ -44,12 +44,10 @@ import com.sadellie.unitto.core.designsystem.LocalWindowSize
 import com.sadellie.unitto.core.designsystem.icons.symbols.BacklightHigh
 import com.sadellie.unitto.core.designsystem.icons.symbols.Cached
 import com.sadellie.unitto.core.designsystem.icons.symbols.Calculate
-import com.sadellie.unitto.core.designsystem.icons.symbols.DevicesOther
 import com.sadellie.unitto.core.designsystem.icons.symbols.Home
 import com.sadellie.unitto.core.designsystem.icons.symbols.Info
 import com.sadellie.unitto.core.designsystem.icons.symbols.NewReleases
 import com.sadellie.unitto.core.designsystem.icons.symbols.Palette
-import com.sadellie.unitto.core.designsystem.icons.symbols.RateReview
 import com.sadellie.unitto.core.designsystem.icons.symbols.RestorePage
 import com.sadellie.unitto.core.designsystem.icons.symbols.SwapHoriz
 import com.sadellie.unitto.core.designsystem.icons.symbols.Symbols
@@ -95,12 +93,9 @@ import unitto.core.common.generated.resources.settings_formatting
 import unitto.core.common.generated.resources.settings_formatting_support
 import unitto.core.common.generated.resources.settings_keep_screen_on
 import unitto.core.common.generated.resources.settings_keep_screen_on_support
-import unitto.core.common.generated.resources.settings_rate_this_app
 import unitto.core.common.generated.resources.settings_starting_screen
 import unitto.core.common.generated.resources.settings_starting_screen_support
 import unitto.core.common.generated.resources.settings_title
-import unitto.core.common.generated.resources.settings_unitto_anywhere
-import unitto.core.common.generated.resources.settings_unitto_anywhere_support
 import unitto.core.common.generated.resources.settings_updated
 import unitto.core.common.generated.resources.settings_updated_support
 import unitto.core.common.generated.resources.settings_vibrations
@@ -173,7 +168,7 @@ private fun SettingsScreen(
         AnnoyingBox(
           modifier = Modifier.padding(vertical = Sizes.small).fillMaxWidth(),
           onClick = {
-            linkOpener.launch("https://github.com/sadellie/unitto/releases/latest")
+            linkOpener.launch("https://github.com/KoalaSan/Numera/releases/latest")
             updateLastReadChangelog(Config.VERSION_CODE)
           },
           imageVector = Symbols.NewReleases,
@@ -253,19 +248,6 @@ private fun SettingsScreen(
           shape = ListItemExpressiveDefaults.middleShape,
         )
       }
-      ListItemExpressive(
-        icon = Symbols.RateReview,
-        headlineText = stringResource(Res.string.settings_rate_this_app),
-        onClick = { linkOpener.launch(Config.STORE_LINK) },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.DevicesOther,
-        headlineText = stringResource(Res.string.settings_unitto_anywhere),
-        supportingText = stringResource(Res.string.settings_unitto_anywhere_support),
-        onClick = { linkOpener.launch(Config.WEB_LINK) },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
       ListItemExpressive(
         icon = Symbols.Info,
         headlineText = stringResource(Res.string.settings_about_unitto),

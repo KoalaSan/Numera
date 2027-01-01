@@ -46,7 +46,7 @@ interface UserPreferencesRepository {
 
   companion object Defaults {
     val enableDynamicTheme: Boolean
-      get() = true
+      get() = false
 
     val themingMode: ThemingMode
       get() = ThemingMode.AUTO

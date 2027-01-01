@@ -69,6 +69,8 @@ import com.sadellie.unitto.core.designsystem.icons.symbols.PrivacyTip
 import com.sadellie.unitto.core.designsystem.icons.symbols.Symbols
 import com.sadellie.unitto.core.designsystem.shapes.Sizes
 import com.sadellie.unitto.core.ui.ListItemExpressive
+import com.sadellie.unitto.core.ui.LocalSuiteUpdateCheck
+import com.sadellie.unitto.core.ui.LocalSuiteReport
 import com.sadellie.unitto.core.ui.ListItemExpressiveDefaults
 import com.sadellie.unitto.core.ui.NavigateUpButton
 import com.sadellie.unitto.core.ui.ScaffoldWithLargeTopBar
@@ -85,6 +87,10 @@ import unitto.core.common.generated.resources.settings_privacy_policy
 import unitto.core.common.generated.resources.settings_terms_and_conditions
 import unitto.core.common.generated.resources.settings_third_party_licenses
 import unitto.core.common.generated.resources.settings_version_name
+import unitto.core.common.generated.resources.settings_check_updates
+import unitto.core.common.generated.resources.settings_check_updates_support
+import unitto.core.common.generated.resources.settings_report_problem
+import unitto.core.common.generated.resources.settings_report_problem_support
 import unitto.core.common.generated.resources.settings_view_source_code
 
 @Composable
@@ -155,6 +161,24 @@ private fun AboutScreen(
         onClick = { navigateToThirdParty() },
         shape = ListItemExpressiveDefaults.middleShape,
       )
+      LocalSuiteUpdateCheck.current?.let { checkNow ->
+        ListItemExpressive(
+          icon = Symbols.Info,
+          headlineText = stringResource(Res.string.settings_check_updates),
+          supportingText = stringResource(Res.string.settings_check_updates_support),
+          onClick = checkNow,
+          shape = ListItemExpressiveDefaults.middleShape,
+        )
+      }
+      LocalSuiteReport.current?.let { report ->
+        ListItemExpressive(
+          icon = Symbols.Help,
+          headlineText = stringResource(Res.string.settings_report_problem),
+          supportingText = stringResource(Res.string.settings_report_problem_support),
+          onClick = report,
+          shape = ListItemExpressiveDefaults.middleShape,
+        )
+      }
       var aboutItemClick: Int by rememberSaveable { mutableIntStateOf(0) }
       ListItemExpressive(
         icon = Symbols.Info,

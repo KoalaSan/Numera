@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "light": {
+    "primary": "#2E7D5B", "onPrimary": "#FFFFFF", "primaryContainer": "#A5F0C9", "onPrimaryContainer": "#103D2A", "inversePrimary": "#8AD8B0",
+    "secondary": "#7950C4", "onSecondary": "#FFFFFF", "secondaryContainer": "#EADDFF", "onSecondaryContainer": "#38206E",
+    "tertiary": "#50665D", "onTertiary": "#FFFFFF", "tertiaryContainer": "#D3EBDD", "onTertiaryContainer": "#19362B",
+    "background": "#F7F9F6", "onBackground": "#19211C", "surface": "#F7F9F6", "onSurface": "#19211C", "surfaceVariant": "#DEE8E0", "onSurfaceVariant": "#404A43",
+    "surfaceTint": "#2E7D5B", "inverseSurface": "#2C352E", "inverseOnSurface": "#EBF3EC", "error": "#BA1A1A", "onError": "#FFFFFF", "errorContainer": "#FFDAD6", "onErrorContainer": "#410002",
+    "outline": "#6E7970", "outlineVariant": "#BFCBC0", "scrim": "#000000", "surfaceBright": "#F7F9F6", "surfaceDim": "#D8DFD8", "surfaceContainerLowest": "#FFFFFF", "surfaceContainerLow": "#F0F5F0", "surfaceContainer": "#EAF0EA", "surfaceContainerHigh": "#E4EBE4", "surfaceContainerHighest": "#DCE5DD"
+  },
+  "dark": {
+    "primary": "#8AD8B0", "onPrimary": "#113B28", "primaryContainer": "#20573E", "onPrimaryContainer": "#A5F0C9", "inversePrimary": "#2E7D5B",
+    "secondary": "#D8C2FF", "onSecondary": "#3C2373", "secondaryContainer": "#563995", "onSecondaryContainer": "#F0E4FF",
+    "tertiary": "#B4D3C3", "onTertiary": "#23392F", "tertiaryContainer": "#354F44", "onTertiaryContainer": "#D3EBDD",
+    "background": "#101510", "onBackground": "#E1E9E1", "surface": "#101510", "onSurface": "#E1E9E1", "surfaceVariant": "#404A43", "onSurfaceVariant": "#C2CDC3",
+    "surfaceTint": "#8AD8B0", "inverseSurface": "#E1E9E1", "inverseOnSurface": "#2C352E", "error": "#FFB4AB", "onError": "#690005", "errorContainer": "#93000A", "onErrorContainer": "#FFDAD6",
+    "outline": "#8A988C", "outlineVariant": "#404A43", "scrim": "#000000", "surfaceBright": "#343E36", "surfaceDim": "#101510", "surfaceContainerLowest": "#0B100C", "surfaceContainerLow": "#171E18", "surfaceContainer": "#1D251E", "surfaceContainerHigh": "#263027", "surfaceContainerHighest": "#303B31"
+  },
+  "amoledOverrides": {
+    "background": "#000000", "surface": "#000000", "surfaceDim": "#000000", "surfaceContainerLowest": "#000000", "surfaceContainerLow": "#0B0B0B", "surfaceContainer": "#111111", "surfaceContainerHigh": "#191919", "surfaceContainerHighest": "#222222", "surfaceBright": "#222222"
+  },
+  "shapeDp": {"extraSmall": 8, "small": 12, "medium": 16, "large": 24, "extraLarge": 32},
+  "minTouchDp": 48,
+  "motionMs": {"short": 150, "standard": 250, "emphasized": 350}
+}

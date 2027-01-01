@@ -32,6 +32,7 @@ kotlin {
     implementation(project(":core:datastore"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:navigation"))
+    implementation(project(":core:ui"))
     implementation(libs.androidx.core.core.ktx)
     implementation(libs.androidx.appcompat.appcompat)
     implementation(libs.com.eygraber.uri.kmp)
@@ -49,7 +50,7 @@ android {
   compileSdk = 36
 
   defaultConfig {
-    applicationId = "com.sadellie.unitto"
+    applicationId = "es.koalasan.numera"
     minSdk = 23
     targetSdk = 36
     versionCode = libs.versions.versionCode.get().toInt()

@@ -24,6 +24,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -41,7 +44,17 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ComponentActivity.App(deepLinkRoute: Route?, prefs: AppPreferences?) {
   val themmoController = rememberUnittoThemmoController(prefs ?: return)
-  Themmo(themmoController = themmoController, motionScheme = MotionScheme.expressive()) {
+  Themmo(
+    themmoController = themmoController,
+    motionScheme = MotionScheme.expressive(),
+    shapes = Shapes(
+      extraSmall = RoundedCornerShape(8.dp),
+      small = RoundedCornerShape(12.dp),
+      medium = RoundedCornerShape(16.dp),
+      large = RoundedCornerShape(24.dp),
+      extraLarge = RoundedCornerShape(32.dp),
+    ),
+  ) {
     val mContext = LocalContext.current
     val backgroundColor = MaterialTheme.colorScheme.surfaceContainer
     val isDarkThemeEnabled = remember(backgroundColor) { backgroundColor.isDark() }

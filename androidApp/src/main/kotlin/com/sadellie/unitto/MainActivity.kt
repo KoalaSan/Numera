@@ -38,6 +38,10 @@ import com.sadellie.unitto.core.designsystem.LocalWindowSize
 import com.sadellie.unitto.core.designsystem.theme.LocalNumberTypography
 import com.sadellie.unitto.core.designsystem.theme.numberTypographyUnitto
 import com.sadellie.unitto.core.navigation.Route
+import com.sadellie.unitto.core.ui.LocalSuiteUpdateCheck
+import com.sadellie.unitto.core.ui.LocalSuiteReport
+import es.koalasan.suite.report.SuiteReports
+import es.koalasan.suite.update.SuiteUpdates
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -47,6 +51,7 @@ internal class MainActivity : AppCompatActivity(), KoinComponent {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    SuiteUpdates.attach(this, "KoalaSan/Numera")
     val uri = intent.data
     val deepLinkRoute = uri?.let { Route.extractRouteFromDeeplink(uri.toKmpUri()) }
     val userPrefsRepository by inject<UserPreferencesRepository>()
@@ -73,6 +78,8 @@ internal class MainActivity : AppCompatActivity(), KoinComponent {
         LocalNumberTypography provides numberTypography,
         LocalWindowSize provides calculateWindowSizeClass(this@MainActivity),
         LocalHapticFeedbackManager provides hapticFeedbackManager,
+        LocalSuiteUpdateCheck provides { SuiteUpdates.checkNow(this@MainActivity, "KoalaSan/Numera") },
+        LocalSuiteReport provides { SuiteReports.show(this@MainActivity, "KoalaSan/Numera") },
       ) {
         App(deepLinkRoute, prefs)
       }

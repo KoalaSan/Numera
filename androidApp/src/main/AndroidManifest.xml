@@ -20,10 +20,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:name=".UnittoApplication"
-        android:icon="@mipmap/ic_launcher_icon"
-        android:label="@string/calculator_title"
+        android:icon="@mipmap/numera_launcher"
+        android:label="Numera"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="false"
         android:theme="@style/Theme.Unitto"
@@ -39,17 +41,27 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter android:label="@string/calculator_title">
+            <intent-filter android:label="Numera">
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:host="com.sadellie.unitto"
+                    android:host="es.koalasan.numera"
                     android:scheme="app" />
             </intent-filter>
         </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.suiteupdates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/suite_update_paths" />
+        </provider>
 
         <service
             android:name=".UnittoTileService"

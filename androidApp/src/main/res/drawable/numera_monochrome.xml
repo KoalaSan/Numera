@@ -1,0 +1,6 @@
+<!-- Numera monochrome launcher artwork, GPL-3.0. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M36,28 Q30,28 30,34 L30,74 Q30,80 36,80 L72,80 Q78,80 78,74 L78,34 Q78,28 72,28 Z M38,36 L70,36 L70,50 L38,50 Z M38,58 L47,58 L47,66 L38,66 Z M51,58 L60,58 L60,66 L51,66 Z M64,58 L72,58 L72,75 L64,75 Z M38,69 L47,69 L47,76 L38,76 Z M51,69 L60,69 L60,76 L51,76 Z" />
+</vector>

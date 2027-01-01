@@ -104,7 +104,7 @@
     <string name="keyboard_root">Raíz cuadrada</string>
     <string name="keyboard_sin">Seno</string>
     <string name="keyboard_tan">Tangente</string>
-    <string name="settings_about_unitto">Acerca de Unitto</string>
+    <string name="settings_about_unitto">Acerca de Numera</string>
     <string name="settings_about_unitto_support">Más información sobre la app</string>
     <string name="settings_ac_button">Botón de borrar</string>
     <string name="settings_ac_button_support">Mostrar botón de borrar separado</string>
@@ -1132,4 +1132,8 @@
     <string name="unit_yard_per_second">Yardas/segundo</string>
     <string name="unit_yard_per_second_short">yd/s</string>
     <string name="unit_yard_short">yd</string>
+    <string name="settings_check_updates">Buscar actualizaciones</string>
+    <string name="settings_check_updates_support">Comprueba las versiones oficiales de Numera en GitHub</string>
+    <string name="settings_report_problem">Reportar un problema</string>
+    <string name="settings_report_problem_support">Revisa y publica el diagnóstico en GitHub si quieres</string>
 </resources>
