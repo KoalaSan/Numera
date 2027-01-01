@@ -24,7 +24,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:name=".UnittoApplication"
-        android:icon="@mipmap/numera_launcher"
+        android:icon="@mipmap/numera_nocturne"
         android:label="Numera"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="false"

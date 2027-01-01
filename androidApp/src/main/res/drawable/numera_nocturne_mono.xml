@@ -1,0 +1,8 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <group android:translateX="25.2" android:translateY="25.2" android:scaleX="0.9" android:scaleY="0.9">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M16 8h7q8 0 8 8v7q0 8 -8 8h-7q-8 0 -8 -8v-7q0 -8 8 -8ZM17 12H22V17H27V22H22V27H17V22H12V17H17Z"/>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M41 8h7q8 0 8 8v7q0 8 -8 8h-7q-8 0 -8 -8v-7q0 -8 8 -8ZM39 17h11q2 0 2 2v1q0 2 -2 2h-11q-2 0 -2 -2v-1q0 -2 2 -2Z"/>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M16 33h7q8 0 8 8v7q0 8 -8 8h-7q-8 0 -8 -8v-7q0 -8 8 -8ZM12 40L15 37L19 41L24 37L27 40L23 45L27 49L24 52L19 48L15 52L12 49L16 45Z"/>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M41 33h7q8 0 8 8v7q0 8 -8 8h-7q-8 0 -8 -8v-7q0 -8 8 -8ZM39 39h11q2 0 2 2v0q0 2 -2 2h-11q-2 0 -2 -2v-0q0 -2 2 -2ZM39 46h11q2 0 2 2v0q0 2 -2 2h-11q-2 0 -2 -2v-0q0 -2 2 -2Z"/>
+  </group>
+</vector>
