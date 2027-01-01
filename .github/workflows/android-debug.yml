@@ -17,9 +17,9 @@ jobs:
           java-version: |
             11
             21
-      - uses: android-actions/setup-android@v3
       - name: Install Android SDK 36
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0'
       - uses: gradle/actions/setup-gradle@v4
       - name: Validate release metadata generator
         run: python3 -m unittest discover -s scripts/tests -v
