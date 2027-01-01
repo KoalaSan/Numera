@@ -1,0 +1,84 @@
+name: Prepare signed Numera release candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: numera-release-candidate
+  cancel-in-progress: false
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    environment: numera-release
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            11
+            21
+      - name: Install Android SDK 36
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test release preparation and integration
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: Assemble unsigned release
+        run: bash gradlew :androidApp:assembleRelease --no-daemon
+      - name: Align, sign, and verify candidate with persistent Numera key
+        env:
+          NUMERA_KEYSTORE_BASE64: ${{ secrets.NUMERA_KEYSTORE_BASE64 }}
+          NUMERA_STORE_PASSWORD: ${{ secrets.NUMERA_STORE_PASSWORD }}
+          NUMERA_KEY_ALIAS: ${{ secrets.NUMERA_KEY_ALIAS }}
+          NUMERA_KEY_PASSWORD: ${{ secrets.NUMERA_KEY_PASSWORD }}
+          NUMERA_CERT_SHA256: ${{ vars.NUMERA_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Fail closed if anything is missing. Do not generate or print keys.
+          for name in NUMERA_KEYSTORE_BASE64 NUMERA_STORE_PASSWORD NUMERA_KEY_ALIAS NUMERA_KEY_PASSWORD NUMERA_CERT_SHA256; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "Missing required Numera release configuration: $name" >&2
+              exit 1
+            fi
+          done
+          umask 077
+          signing_dir="$(mktemp -d "$RUNNER_TEMP/numera-signing.XXXXXX")"
+          trap 'rm -rf -- "$signing_dir"' EXIT
+          # The environment secret is set by the owner from a persistent, backed-up app-specific keystore.
+          printf '%s' "$NUMERA_KEYSTORE_BASE64" | base64 --decode > "$signing_dir/release.keystore"
+          unset NUMERA_KEYSTORE_BASE64
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          shopt -s nullglob
+          apks=(androidApp/build/outputs/apk/release/*.apk)
+          if [[ "${#apks[@]}" != 1 ]]; then
+            echo 'Expected exactly one universal unsigned release APK' >&2
+            exit 1
+          fi
+          if "$tools/apksigner" verify "${apks[0]}" >/dev/null 2>&1; then
+            echo 'Unexpected signature on assembleRelease output; refusing to re-sign' >&2
+            exit 1
+          fi
+          "$tools/zipalign" -P 16 -f 4 "${apks[0]}" "$signing_dir/aligned.apk"
+          mkdir -p release-candidate
+          version="$(sed -n 's/^versionName = "\([0-9][0-9.]*\)"$/\1/p' gradle/libs.versions.toml)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          apk="release-candidate/Numera-${version}.apk"
+          "$tools/apksigner" sign --ks "$signing_dir/release.keystore" \
+            --ks-key-alias "$NUMERA_KEY_ALIAS" --ks-pass env:NUMERA_STORE_PASSWORD \
+            --key-pass env:NUMERA_KEY_PASSWORD --out "$apk" "$signing_dir/aligned.apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          python3 scripts/make_update.py "$apk" --aapt "$tools/aapt" --apksigner "$tools/apksigner" \
+            --expected-cert-sha256 "$NUMERA_CERT_SHA256" --output release-candidate/update.json
+          echo 'Verified candidate (APK and metadata only). Nothing has been published.'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Numera-signed-release-candidate-${{ github.run_number }}
+          path: |
+            release-candidate/Numera-*.apk
+            release-candidate/update.json
+          if-no-files-found: error
+          retention-days: 7

@@ -11,3 +11,18 @@ local.properties
 tools/
 internals/
 /detekt/*.html
+
+# Signing material and local release outputs must stay outside the repository.
+*.jks
+*.keystore
+*.p12
+*.pkcs12
+*.key
+*.apk
+*.aab
+password.txt
+.env
+.env.*
+release-candidate/
+__pycache__/
+*.pyc

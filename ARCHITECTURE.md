@@ -1,8 +1,8 @@
-# Architecture
+# Arquitectura de Numera
 
-This page contains information about app architecture.
+La edición Android conserva los módulos de Unitto y sus atribuciones. `androidApp` contiene la entrada Android y el actualizador; `sharedApp` contiene el arranque de aplicación y el sistema opcional de informes. `core/ui` enlaza las acciones de actualización e informes con la pantalla común de ajustes sin depender de APIs Android. El resto de módulos mantiene sus responsabilidades.
 
-## Module ~~spaghetti~~ Graph
+## Grafo de módulos (base upstream adaptada)
 
 ```mermaid
 %%{
@@ -68,6 +68,7 @@ graph LR
   :androidApp --> :core:datastore
   :androidApp --> :core:designsystem
   :androidApp --> :core:navigation
+  :androidApp --> :core:ui
   :core:datastore --> :core:common
   :core:datastore --> :core:model
   :core:datastore --> :core:themmo
@@ -132,3 +133,5 @@ graph LR
   :core:navigation --> :core:common
   :core:navigation --> :core:designsystem
 ```
+
+Documentación por módulo disponible junto al código. La identidad de instalación es independiente (`es.koalasan.numera`), pero el namespace y las importaciones generadas se conservan para evitar rupturas de compilación.

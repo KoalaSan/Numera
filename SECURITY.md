@@ -1,49 +1,21 @@
-# ⚠ Security
+# Seguridad — Numera
 
-## Permissions 
+Reporta problemas de funcionamiento desde Acerca de → Reportar un problema, o [Issues](https://github.com/KoalaSan/Numera/issues/new). No publiques contraseñas, archivos, cálculos, notas, identificadores o volcados de diagnóstico sin revisar. Las vulnerabilidades con impacto de seguridad y datos sensibles deben comunicarse de forma privada al propietario; no incluyas una prueba que exponga secretos en una incidencia pública.
 
-### `com.sadellie.unitto.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
-Read (boring): https://developer.android.com/about/versions/14/behavior-changes-14#runtime-receivers-exported
+## Permisos Android
 
-### `android.permission.VIBRATE`
-Used for haptic feedback on button presses. Make sure your **Touch feedback** is enabled in device settings.
+Los permisos fueron verificados en el APK de prueba de Numera 0.1.0 (Android SDK 36):
 
-### `android.permission.INTERNET`
-Used in **Unit Converter** to update currency rates. Requests are made *only* when you select a currency unit. See: [CurrencyApiService.kt](https://github.com/sadellie/unitto/blob/2405a2656ac8de3877a647f19813b4498f24c7a8/data/units/src/main/java/com/sadellie/unitto/data/units/remote/CurrencyApiService.kt) and [UnitsRepository.kt](https://github.com/sadellie/unitto/blob/49f1520d88843ed3cc7ebc02307e877950c9899b/data/units/src/main/java/com/sadellie/unitto/data/units/UnitsRepository.kt)
+- `VIBRATE`: respuesta háptica.
+- `INTERNET`: tipos de cambio y metadatos/descarga de actualizaciones desde GitHub.
+- `REQUEST_INSTALL_PACKAGES`: instalar una actualización verificada únicamente tras confirmación del usuario y autorización del sistema.
+- `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`: funcionalidad heredada y dependencias relacionadas con widgets/red.
+- Permiso interno `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` dependiente del identificador de instalación: receptor dinámico no exportado.
 
-### `android.permission.ACCESS_NETWORK_STATE`
-Used in **Unit Converter** as a callback. Retries to update currency rates if there was an error (no network, for example) and the Internet connection is back. See: [NetworkUtils.kt](https://github.com/sadellie/unitto/blob/d7db2780c83cdda33335c5278cafe4148c5e7778/feature/converter/src/main/java/com/sadellie/unitto/feature/converter/NetworkUtils.kt) and [ConverterScreen.kt](https://github.com/sadellie/unitto/blob/6fcf340abac7d34d2de9b142bf8208b55a09079f/feature/converter/src/main/java/com/sadellie/unitto/feature/converter/ConverterScreen.kt)
+## Red y privacidad
 
-### android.permission.WAKE_LOCK
-Not used explicitly. Added automatically by Widget feature.
+La conversión de divisas usa por defecto [Free Currency Exchange Rates API](https://github.com/fawazahmed0/exchange-api), servida por `cdn.jsdelivr.net`. Se puede elegir un proveedor alternativo compatible desde las opciones avanzadas de conversión. Los scripts de ejemplo se conservan en [alternative](alternative/). Para detalles de privacidad y diagnósticos locales, consulte [Privacidad](docs/PRIVACY.md).
 
-### android.permission.RECEIVE_BOOT_COMPLETED
-Not used explicitly. Added automatically by Widget feature.
+El actualizador integrado consulta únicamente Releases de `KoalaSan/Numera`. Comprueba paquete, versión, certificado y SHA-256 antes de solicitar la instalación mediante Android. No instala automáticamente. El FileProvider sólo expone la cache de actualizaciones y no se exporta. Los informes técnicos son voluntarios; no se envían automáticamente, se puede borrar el diagnóstico local y se previsualiza antes de abrir una incidencia pública.
 
-### android.permission.FOREGROUND_SERVICE
-Not used explicitly. Added automatically by Widget feature.
-
-## Network service
-By default the app uses [Free Currency Exchange Rates API](https://github.com/fawazahmed0/exchange-api) by [fawazahmed0](https://github.com/fawazahmed0).
-Requests are send to `cdn.jsdelivr.net`.
-
-### Alternative service
-
-#### Alternative A
-Same rates, but hosted by Cloudflare: https://latest.currency-api.pages.dev
-
-#### Alternative B
-You can run your own service that relies on [lineofflight/frankfurter](github.com/lineofflight/frankfurter). Both services can be self-hosted: this and `frankfurter` (by default a public instance of `frankfurter` is used)
-
-1. Navigate to [alternative](./alternative)
-2. Install packages from `requirements.txt`
-3. Edit parameters if necessary (top of the script)
-    1. Address
-    2. Port
-    3. frankfurter API address
-4. Run `python exchange.rates.py`
-5. Open **Unitto**
-6. Navigate to **Settings** and select **About Unitto**
-7. Tap **Version name** 7 times to open **Advanced** settings
-8. Select **Currency exchange rates API** and provide your alternative service address
-9. Save and restart the app
+La firma de distribución exige una clave persistente privada y exclusiva de Numera. Consulte [Preparar release](docs/RELEASING.md); nunca almacene ni comparta claves o contraseñas en este repositorio.
