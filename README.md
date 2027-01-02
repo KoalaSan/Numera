@@ -12,7 +12,7 @@ Calculadora y conversor Android con una identidad propia, basados en [Unitto](ht
 
 ## Estado y descargas
 
-La última versión estable publicada es [0.1.1](https://github.com/KoalaSan/Numera/releases/tag/v0.1.1). La versión 0.1.2 se prepara por separado; consulte [sus notas](docs/releases/0.1.2.md). La [compilación de prueba](https://github.com/KoalaSan/Numera/actions) valida el código y, si termina correctamente, genera un artefacto de depuración separado; no publica Releases automáticamente. La versión de prueba no es una actualización compatible de Unitto ni de otra aplicación existente.
+La última versión estable publicada es [0.1.2](https://github.com/KoalaSan/Numera/releases/tag/v0.1.2). La versión 0.1.3 se prepara por separado; consulte [sus notas](docs/releases/0.1.3.md). La [compilación de prueba](https://github.com/KoalaSan/Numera/actions) valida el código y, si termina correctamente, genera un artefacto de depuración separado; no publica Releases automáticamente. La versión de prueba no es una actualización compatible de Unitto ni de otra aplicación existente.
 
 ## Desarrollo
 
