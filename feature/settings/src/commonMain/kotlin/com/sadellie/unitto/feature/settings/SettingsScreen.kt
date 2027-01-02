@@ -18,14 +18,9 @@
 
 package com.sadellie.unitto.feature.settings
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,36 +32,43 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.sadellie.unitto.core.common.Config
 import com.sadellie.unitto.core.common.collectAsStateWithLifecycleKMP
 import com.sadellie.unitto.core.designsystem.LocalWindowSize
 import com.sadellie.unitto.core.designsystem.icons.symbols.BacklightHigh
 import com.sadellie.unitto.core.designsystem.icons.symbols.Cached
 import com.sadellie.unitto.core.designsystem.icons.symbols.Calculate
+import com.sadellie.unitto.core.designsystem.icons.symbols.Help
+import com.sadellie.unitto.core.designsystem.icons.symbols.History
 import com.sadellie.unitto.core.designsystem.icons.symbols.Home
 import com.sadellie.unitto.core.designsystem.icons.symbols.Info
 import com.sadellie.unitto.core.designsystem.icons.symbols.NewReleases
 import com.sadellie.unitto.core.designsystem.icons.symbols.Palette
+import com.sadellie.unitto.core.designsystem.icons.symbols.Policy
 import com.sadellie.unitto.core.designsystem.icons.symbols.RestorePage
 import com.sadellie.unitto.core.designsystem.icons.symbols.SwapHoriz
 import com.sadellie.unitto.core.designsystem.icons.symbols.Symbols
 import com.sadellie.unitto.core.designsystem.icons.symbols.Vibration
 import com.sadellie.unitto.core.designsystem.icons.symbols._123
-import com.sadellie.unitto.core.designsystem.shapes.Sizes
 import com.sadellie.unitto.core.navigation.Route
 import com.sadellie.unitto.core.ui.AndroidExclusiveDialog
 import com.sadellie.unitto.core.ui.DrawerButton
 import com.sadellie.unitto.core.ui.EmptyScreen
-import com.sadellie.unitto.core.ui.ListHeader
-import com.sadellie.unitto.core.ui.ListItemExpressive
-import com.sadellie.unitto.core.ui.ListItemExpressiveDefaults
 import com.sadellie.unitto.core.ui.LocalSuiteUpdateCheck
+import com.sadellie.unitto.core.ui.LocalSuiteReport
 import com.sadellie.unitto.core.ui.LocalPlatform
 import com.sadellie.unitto.core.ui.Platform
 import com.sadellie.unitto.core.ui.ScaffoldWithLargeTopBar
+import com.sadellie.unitto.core.ui.SuiteSettingsAction
+import com.sadellie.unitto.core.ui.SuiteSettingsHeader
+import com.sadellie.unitto.core.ui.SuiteSettingsInfo
+import com.sadellie.unitto.core.ui.SuiteSettingsSection
+import com.sadellie.unitto.core.ui.SuiteSettingsToggle
 import com.sadellie.unitto.core.ui.rememberLinkOpener
-import com.sadellie.unitto.feature.settings.components.AnnoyingBox
+import com.sadellie.unitto.feature.settings.components.NumeraAppIcon
 import com.sadellie.unitto.feature.settings.navigation.AboutRoute
 import com.sadellie.unitto.feature.settings.navigation.BackupRoute
 import com.sadellie.unitto.feature.settings.navigation.CalculatorSettingsRoute
@@ -76,33 +78,7 @@ import com.sadellie.unitto.feature.settings.navigation.FormattingRoute
 import com.sadellie.unitto.feature.settings.navigation.StartingScreenRoute
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import unitto.core.common.generated.resources.Res
-import unitto.core.common.generated.resources.app_name
-import unitto.core.common.generated.resources.calculator_title
-import unitto.core.common.generated.resources.converter_title
-import unitto.core.common.generated.resources.settings_about_unitto
-import unitto.core.common.generated.resources.settings_about_unitto_support
-import unitto.core.common.generated.resources.settings_additional
-import unitto.core.common.generated.resources.settings_backup
-import unitto.core.common.generated.resources.settings_backup_support
-import unitto.core.common.generated.resources.settings_check_updates
-import unitto.core.common.generated.resources.settings_check_updates_support
-import unitto.core.common.generated.resources.settings_calculator_support
-import unitto.core.common.generated.resources.settings_clear_cache
-import unitto.core.common.generated.resources.settings_converter_support
-import unitto.core.common.generated.resources.settings_display
-import unitto.core.common.generated.resources.settings_display_support
-import unitto.core.common.generated.resources.settings_formatting
-import unitto.core.common.generated.resources.settings_formatting_support
-import unitto.core.common.generated.resources.settings_keep_screen_on
-import unitto.core.common.generated.resources.settings_keep_screen_on_support
-import unitto.core.common.generated.resources.settings_starting_screen
-import unitto.core.common.generated.resources.settings_starting_screen_support
-import unitto.core.common.generated.resources.settings_title
-import unitto.core.common.generated.resources.settings_updated
-import unitto.core.common.generated.resources.settings_updated_support
-import unitto.core.common.generated.resources.settings_vibrations
-import unitto.core.common.generated.resources.settings_vibrations_support
+import unitto.core.common.generated.resources.*
 
 @Composable
 internal fun SettingsRoute(openDrawer: () -> Unit, navControllerAction: (route: Route) -> Unit) {
@@ -144,6 +120,9 @@ private fun SettingsScreen(
   updateKeepScreenOn: (Boolean) -> Unit,
   clearCache: () -> Unit,
 ) {
+  val linkOpener = rememberLinkOpener()
+  val checkNow = LocalSuiteUpdateCheck.current
+  val report = LocalSuiteReport.current
   ScaffoldWithLargeTopBar(
     title = stringResource(Res.string.settings_title),
     navigationIcon = {
@@ -153,122 +132,145 @@ private fun SettingsScreen(
     },
   ) { padding ->
     Column(
-      modifier =
-        Modifier.fillMaxSize()
-          .verticalScroll(rememberScrollState())
-          .padding(padding)
-          .padding(start = Sizes.large, end = Sizes.large, bottom = Sizes.large),
-      verticalArrangement = ListItemExpressiveDefaults.ListArrangement,
+      modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(padding).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      val linkOpener = rememberLinkOpener()
-      AnimatedVisibility(
-        modifier = Modifier.fillMaxWidth(),
-        visible = uiState.showUpdateChangelog,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut(),
-      ) {
-        val title = stringResource(Res.string.settings_updated, stringResource(Res.string.app_name))
-        AnnoyingBox(
-          modifier = Modifier.padding(vertical = Sizes.small).fillMaxWidth(),
+      SuiteSettingsHeader(
+        title = stringResource(Res.string.app_name),
+        subtitle = stringResource(Res.string.suite_settings_intro),
+        icon = Symbols.Calculate,
+        iconContent = { NumeraAppIcon() },
+        detail = stringResource(Res.string.suite_settings_version, Config.VERSION_NAME, Config.VERSION_CODE),
+        modifier = Modifier.testTag("suite_settings_header"),
+      )
+      SuiteSettingsSection(stringResource(Res.string.suite_settings_appearance)) {
+        SuiteSettingsAction(
+          title = stringResource(Res.string.suite_settings_theme_language),
+          subtitle = stringResource(Res.string.suite_settings_theme_language_support),
+          icon = Symbols.Palette, destination = true,
+          modifier = Modifier.testTag("suite_settings_appearance"),
+          onClick = { navControllerAction(DisplayRoute) },
+        )
+      }
+      SuiteSettingsSection(stringResource(Res.string.suite_settings_preferences)) {
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_starting_screen),
+          subtitle = stringResource(Res.string.settings_starting_screen_support),
+          icon = Symbols.Home, destination = true,
+          modifier = Modifier.testTag("suite_settings_start"),
+          onClick = { navControllerAction(StartingScreenRoute) },
+        )
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_formatting),
+          subtitle = stringResource(Res.string.settings_formatting_support),
+          icon = Symbols._123, destination = true,
+          modifier = Modifier.testTag("suite_settings_format"),
+          onClick = { navControllerAction(FormattingRoute) },
+        )
+        SuiteSettingsAction(
+          title = stringResource(Res.string.calculator_title),
+          subtitle = stringResource(Res.string.settings_calculator_support),
+          icon = Symbols.Calculate, destination = true,
+          modifier = Modifier.testTag("suite_settings_calculator"),
+          onClick = { navControllerAction(CalculatorSettingsRoute) },
+        )
+        SuiteSettingsAction(
+          title = stringResource(Res.string.converter_title),
+          subtitle = stringResource(Res.string.settings_converter_support),
+          icon = Symbols.SwapHoriz, destination = true,
+          modifier = Modifier.testTag("suite_settings_converter"),
+          onClick = { navControllerAction(ConverterSettingsRoute) },
+        )
+        SuiteSettingsToggle(
+          title = stringResource(Res.string.settings_vibrations),
+          subtitle = stringResource(Res.string.settings_vibrations_support),
+          icon = Symbols.Vibration,
+          checked = uiState.enableVibrations,
+          modifier = Modifier.testTag("suite_settings_vibration"),
+          onCheckedChange = updateVibrations,
+        )
+        SuiteSettingsToggle(
+          title = stringResource(Res.string.settings_keep_screen_on),
+          subtitle = stringResource(Res.string.settings_keep_screen_on_support),
+          icon = Symbols.BacklightHigh,
+          checked = uiState.enableKeepScreenOn,
+          modifier = Modifier.testTag("suite_settings_keep_screen_on"),
+          onCheckedChange = updateKeepScreenOn,
+        )
+      }
+      SuiteSettingsSection(stringResource(Res.string.suite_settings_updates)) {
+        if (checkNow != null) {
+          SuiteSettingsInfo(
+            title = stringResource(Res.string.suite_settings_automatic_updates),
+            subtitle = stringResource(Res.string.suite_settings_automatic_updates_support),
+            icon = Symbols.NewReleases,
+            modifier = Modifier.testTag("suite_settings_auto_update"),
+          )
+          SuiteSettingsAction(
+            title = stringResource(Res.string.settings_check_updates),
+            subtitle = stringResource(Res.string.settings_check_updates_support),
+            icon = Symbols.NewReleases,
+            modifier = Modifier.testTag("suite_settings_update"),
+            onClick = checkNow,
+          )
+        }
+        SuiteSettingsAction(
+          title = if (uiState.showUpdateChangelog)
+            stringResource(Res.string.settings_updated, stringResource(Res.string.app_name))
+          else stringResource(Res.string.suite_settings_release_notes),
+          subtitle = stringResource(Res.string.settings_updated_support, Config.VERSION_NAME),
+          icon = Symbols.History,
+          modifier = Modifier.testTag("suite_settings_notes"),
           onClick = {
             linkOpener.launch("https://github.com/KoalaSan/Numera/releases/latest")
             updateLastReadChangelog(Config.VERSION_CODE)
           },
-          imageVector = Symbols.NewReleases,
-          imageVectorContentDescription = title,
-          title = title,
-          support = stringResource(Res.string.settings_updated_support, Config.VERSION_NAME),
         )
       }
-      ListItemExpressive(
-        icon = Symbols.Palette,
-        headlineText = stringResource(Res.string.settings_display),
-        supportingText = stringResource(Res.string.settings_display_support),
-        onClick = { navControllerAction(DisplayRoute) },
-        shape = ListItemExpressiveDefaults.firstShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.Home,
-        headlineText = stringResource(Res.string.settings_starting_screen),
-        supportingText = stringResource(Res.string.settings_starting_screen_support),
-        onClick = { navControllerAction(StartingScreenRoute) },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      ListItemExpressive(
-        icon = Symbols._123,
-        headlineText = stringResource(Res.string.settings_formatting),
-        supportingText = stringResource(Res.string.settings_formatting_support),
-        onClick = { navControllerAction(FormattingRoute) },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.Calculate,
-        headlineText = stringResource(Res.string.calculator_title),
-        supportingText = stringResource(Res.string.settings_calculator_support),
-        onClick = { navControllerAction(CalculatorSettingsRoute) },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.SwapHoriz,
-        headlineText = stringResource(Res.string.converter_title),
-        supportingText = stringResource(Res.string.settings_converter_support),
-        onClick = { navControllerAction(ConverterSettingsRoute) },
-        shape = ListItemExpressiveDefaults.lastShape,
-      )
-      ListHeader(stringResource(Res.string.settings_additional))
-      LocalSuiteUpdateCheck.current?.let { checkNow ->
-        ListItemExpressive(
-          icon = Symbols.NewReleases,
-          headlineText = stringResource(Res.string.settings_check_updates),
-          supportingText = stringResource(Res.string.settings_check_updates_support),
-          onClick = checkNow,
-          shape = ListItemExpressiveDefaults.firstShape,
+      SuiteSettingsSection(stringResource(Res.string.suite_settings_diagnostics)) {
+        if (report != null) {
+          SuiteSettingsAction(
+            title = stringResource(Res.string.settings_report_problem),
+            subtitle = stringResource(Res.string.settings_report_problem_support),
+            icon = Symbols.Help,
+            modifier = Modifier.testTag("suite_settings_report"),
+            onClick = report,
+          )
+        }
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_privacy_policy),
+          subtitle = stringResource(Res.string.suite_settings_privacy_support),
+          icon = Symbols.Policy,
+          modifier = Modifier.testTag("suite_settings_privacy"),
+          onClick = { linkOpener.launch(Config.PRIVACY_LINK) },
+        )
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_backup),
+          subtitle = stringResource(Res.string.settings_backup_support),
+          icon = Symbols.RestorePage, destination = true,
+          modifier = Modifier.testTag("suite_settings_backup"),
+          onClick = { navControllerAction(BackupRoute) },
+        )
+        if (uiState.cacheSize > 0) {
+          SuiteSettingsAction(
+            title = stringResource(Res.string.settings_clear_cache),
+            subtitle = stringResource(Res.string.suite_settings_cache_support),
+            icon = Symbols.Cached,
+            modifier = Modifier.testTag("suite_settings_clear_cache"),
+            onClick = clearCache,
+          )
+        }
+      }
+      SuiteSettingsSection(stringResource(Res.string.suite_settings_about)) {
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_about_unitto),
+          subtitle = stringResource(Res.string.suite_settings_about_support),
+          icon = Symbols.Info, destination = true,
+          modifier = Modifier.testTag("suite_settings_about"),
+          onClick = { navControllerAction(AboutRoute) },
         )
       }
-      ListItemExpressive(
-        icon = Symbols.Vibration,
-        headlineText = stringResource(Res.string.settings_vibrations),
-        supportingText = stringResource(Res.string.settings_vibrations_support),
-        switchState = uiState.enableVibrations,
-        onSwitchChange = updateVibrations,
-        shape =
-          if (LocalSuiteUpdateCheck.current == null) ListItemExpressiveDefaults.firstShape
-          else ListItemExpressiveDefaults.middleShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.BacklightHigh,
-        headlineText = stringResource(Res.string.settings_keep_screen_on),
-        supportingText = stringResource(Res.string.settings_keep_screen_on_support),
-        switchState = uiState.enableKeepScreenOn,
-        onSwitchChange = updateKeepScreenOn,
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.RestorePage,
-        headlineText = stringResource(Res.string.settings_backup),
-        supportingText = stringResource(Res.string.settings_backup_support),
-        onClick = { navControllerAction(BackupRoute) },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      AnimatedVisibility(
-        visible = uiState.cacheSize > 0,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut(),
-      ) {
-        ListItemExpressive(
-          headlineText = stringResource(Res.string.settings_clear_cache),
-          icon = Symbols.Cached,
-          onClick = clearCache,
-          shape = ListItemExpressiveDefaults.middleShape,
-        )
-      }
-      ListItemExpressive(
-        icon = Symbols.Info,
-        headlineText = stringResource(Res.string.settings_about_unitto),
-        supportingText = stringResource(Res.string.settings_about_unitto_support),
-        onClick = { navControllerAction(AboutRoute) },
-        shape = ListItemExpressiveDefaults.lastShape,
-      )
     }
   }
 }

@@ -18,80 +18,47 @@
 
 package com.sadellie.unitto.feature.settings.about
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialShapes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sadellie.unitto.core.common.Config
+import com.sadellie.unitto.core.designsystem.icons.symbols.Calculate
 import com.sadellie.unitto.core.designsystem.icons.symbols.Code
 import com.sadellie.unitto.core.designsystem.icons.symbols.Copyright
 import com.sadellie.unitto.core.designsystem.icons.symbols.Help
 import com.sadellie.unitto.core.designsystem.icons.symbols.Info
+import com.sadellie.unitto.core.designsystem.icons.symbols.NewReleases
 import com.sadellie.unitto.core.designsystem.icons.symbols.Policy
 import com.sadellie.unitto.core.designsystem.icons.symbols.PrivacyTip
 import com.sadellie.unitto.core.designsystem.icons.symbols.Symbols
-import com.sadellie.unitto.core.designsystem.shapes.Sizes
-import com.sadellie.unitto.core.ui.ListItemExpressive
 import com.sadellie.unitto.core.ui.LocalSuiteUpdateCheck
 import com.sadellie.unitto.core.ui.LocalSuiteReport
-import com.sadellie.unitto.core.ui.ListItemExpressiveDefaults
 import com.sadellie.unitto.core.ui.NavigateUpButton
 import com.sadellie.unitto.core.ui.ScaffoldWithLargeTopBar
+import com.sadellie.unitto.core.ui.SuiteSettingsAction
+import com.sadellie.unitto.core.ui.SuiteSettingsHeader
+import com.sadellie.unitto.core.ui.SuiteSettingsSection
 import com.sadellie.unitto.core.ui.rememberLinkOpener
+import com.sadellie.unitto.feature.settings.components.NumeraAppIcon
 import org.jetbrains.compose.resources.stringResource
-import unitto.core.common.generated.resources.Res
-import unitto.core.common.generated.resources.common_ok
-import unitto.core.common.generated.resources.settings_about_unitto
-import unitto.core.common.generated.resources.settings_author
-import unitto.core.common.generated.resources.settings_currency_rates_note_text
-import unitto.core.common.generated.resources.settings_currency_rates_note_title
-import unitto.core.common.generated.resources.settings_note
-import unitto.core.common.generated.resources.settings_privacy_policy
-import unitto.core.common.generated.resources.settings_terms_and_conditions
-import unitto.core.common.generated.resources.settings_third_party_licenses
-import unitto.core.common.generated.resources.settings_version_name
-import unitto.core.common.generated.resources.settings_check_updates
-import unitto.core.common.generated.resources.settings_check_updates_support
-import unitto.core.common.generated.resources.settings_report_problem
-import unitto.core.common.generated.resources.settings_report_problem_support
-import unitto.core.common.generated.resources.settings_view_source_code
+import unitto.core.common.generated.resources.*
 
 @Composable
 internal fun AboutRoute(
@@ -112,88 +79,117 @@ private fun AboutScreen(
   navigateToThirdParty: () -> Unit,
   navigateToAdvanced: () -> Unit,
 ) {
-  var showDialog: Boolean by rememberSaveable { mutableStateOf(false) }
+  var showDialog by rememberSaveable { mutableStateOf(false) }
+  var aboutItemClick by rememberSaveable { mutableIntStateOf(0) }
+  val linkOpener = rememberLinkOpener()
+  val checkNow = LocalSuiteUpdateCheck.current
+  val report = LocalSuiteReport.current
 
   ScaffoldWithLargeTopBar(
     title = stringResource(Res.string.settings_about_unitto),
     navigationIcon = { NavigateUpButton(navigateUpAction) },
   ) { padding ->
     Column(
-      modifier =
-        Modifier.fillMaxSize()
-          .verticalScroll(rememberScrollState())
-          .padding(padding)
-          .padding(start = Sizes.large, end = Sizes.large, bottom = Sizes.large),
-      verticalArrangement = ListItemExpressiveDefaults.ListArrangement,
+      modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        .padding(padding).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+      verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-      val linkOpener = rememberLinkOpener()
-      AuthorBlock(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-        onClick = { linkOpener.launch(Config.AUTHOR_LINK) },
+      SuiteSettingsHeader(
+        title = stringResource(Res.string.app_name),
+        subtitle = stringResource(Res.string.suite_settings_maintainer),
+        detail = stringResource(Res.string.suite_settings_version, Config.VERSION_NAME, Config.VERSION_CODE),
+        icon = Symbols.Calculate,
+        iconContent = { NumeraAppIcon() },
+        modifier = Modifier.testTag("suite_about_identity"),
       )
-      ListItemExpressive(
-        icon = Symbols.Help,
-        onClick = { showDialog = true },
-        headlineText = stringResource(Res.string.settings_currency_rates_note_title),
-        shape = ListItemExpressiveDefaults.firstShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.PrivacyTip,
-        headlineText = stringResource(Res.string.settings_terms_and_conditions),
-        onClick = { linkOpener.launch(Config.TERMS_LINK) },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.Policy,
-        headlineText = stringResource(Res.string.settings_privacy_policy),
-        onClick = { linkOpener.launch(Config.PRIVACY_LINK) },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.Code,
-        headlineText = stringResource(Res.string.settings_view_source_code),
-        onClick = { linkOpener.launch(Config.SOURCE_CODE_LINK) },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      ListItemExpressive(
-        icon = Symbols.Copyright,
-        headlineText = stringResource(Res.string.settings_third_party_licenses),
-        onClick = { navigateToThirdParty() },
-        shape = ListItemExpressiveDefaults.middleShape,
-      )
-      LocalSuiteUpdateCheck.current?.let { checkNow ->
-        ListItemExpressive(
+      SuiteSettingsSection(stringResource(Res.string.suite_settings_about)) {
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_version_name),
+          subtitle = "${Config.VERSION_NAME} (${Config.VERSION_CODE})",
           icon = Symbols.Info,
-          headlineText = stringResource(Res.string.settings_check_updates),
-          supportingText = stringResource(Res.string.settings_check_updates_support),
-          onClick = checkNow,
-          shape = ListItemExpressiveDefaults.middleShape,
+          modifier = Modifier.testTag("suite_about_version"),
+          onClick = {
+            // Preserve the existing hidden advanced-settings access.
+            aboutItemClick++
+            if (aboutItemClick > 7) {
+              aboutItemClick = 0
+              navigateToAdvanced()
+            }
+          },
         )
-      }
-      LocalSuiteReport.current?.let { report ->
-        ListItemExpressive(
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_view_source_code),
+          subtitle = stringResource(Res.string.suite_settings_source_support),
+          icon = Symbols.Code,
+          modifier = Modifier.testTag("suite_about_source"),
+          onClick = { linkOpener.launch(Config.SOURCE_CODE_LINK) },
+        )
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_currency_rates_note_title),
+          subtitle = stringResource(Res.string.suite_settings_currency_support),
           icon = Symbols.Help,
-          headlineText = stringResource(Res.string.settings_report_problem),
-          supportingText = stringResource(Res.string.settings_report_problem_support),
-          onClick = report,
-          shape = ListItemExpressiveDefaults.middleShape,
+          onClick = { showDialog = true },
         )
       }
-      var aboutItemClick: Int by rememberSaveable { mutableIntStateOf(0) }
-      ListItemExpressive(
-        icon = Symbols.Info,
-        headlineText = stringResource(Res.string.settings_version_name),
-        supportingText = "${Config.VERSION_NAME} (${Config.VERSION_CODE})",
-        onClick = {
-          val clicksToOpenAdvanced = 7
-          aboutItemClick++
-          if (aboutItemClick > clicksToOpenAdvanced) {
-            aboutItemClick = 0
-            navigateToAdvanced()
-          }
-        },
-        shape = ListItemExpressiveDefaults.lastShape,
-      )
+      if (checkNow != null || report != null) {
+        SuiteSettingsSection(stringResource(Res.string.suite_settings_support)) {
+          if (checkNow != null) SuiteSettingsAction(
+            title = stringResource(Res.string.settings_check_updates),
+            subtitle = stringResource(Res.string.settings_check_updates_support),
+            icon = Symbols.NewReleases,
+            onClick = checkNow,
+          )
+          if (report != null) SuiteSettingsAction(
+            title = stringResource(Res.string.settings_report_problem),
+            subtitle = stringResource(Res.string.settings_report_problem_support),
+            icon = Symbols.Help,
+            onClick = report,
+          )
+        }
+      }
+      SuiteSettingsSection(stringResource(Res.string.suite_settings_legal)) {
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_terms_and_conditions),
+          subtitle = stringResource(Res.string.suite_settings_terms_support),
+          icon = Symbols.PrivacyTip,
+          onClick = { linkOpener.launch(Config.TERMS_LINK) },
+        )
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_privacy_policy),
+          subtitle = stringResource(Res.string.suite_settings_privacy_support),
+          icon = Symbols.Policy,
+          onClick = { linkOpener.launch(Config.PRIVACY_LINK) },
+        )
+        SuiteSettingsAction(
+          title = stringResource(Res.string.suite_settings_gpl),
+          subtitle = stringResource(Res.string.suite_settings_gpl_support),
+          icon = Symbols.Copyright,
+          modifier = Modifier.testTag("suite_about_gpl"),
+          onClick = { linkOpener.launch("https://github.com/KoalaSan/Numera/blob/HEAD/LICENSE") },
+        )
+        SuiteSettingsAction(
+          title = stringResource(Res.string.settings_third_party_licenses),
+          subtitle = stringResource(Res.string.suite_settings_thirdparty_support),
+          icon = Symbols.Copyright, destination = true,
+          modifier = Modifier.testTag("suite_about_licenses"),
+          onClick = navigateToThirdParty,
+        )
+      }
+      SuiteSettingsSection(stringResource(Res.string.suite_settings_credits)) {
+        SuiteSettingsAction(
+          title = stringResource(Res.string.suite_settings_upstream_title),
+          subtitle = stringResource(Res.string.suite_settings_upstream_support),
+          icon = Symbols.Copyright,
+          modifier = Modifier.testTag("suite_about_upstream"),
+          onClick = { linkOpener.launch("https://github.com/sadellie/unitto") },
+        )
+        SuiteSettingsAction(
+          title = stringResource(Res.string.suite_settings_upstream_author),
+          subtitle = "@sadellie",
+          icon = Symbols.Info,
+          onClick = { linkOpener.launch(Config.AUTHOR_LINK) },
+        )
+      }
     }
   }
 
@@ -210,78 +206,6 @@ private fun AboutScreen(
     )
   }
 }
-
-@Composable
-private fun AuthorBlock(onClick: () -> Unit, modifier: Modifier) {
-  Row(
-    modifier =
-      modifier
-        .clip(ListItemExpressiveDefaults.singleShape)
-        .clickable(onClick = onClick)
-        .background(MaterialTheme.colorScheme.tertiaryContainer)
-        .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Column(modifier = Modifier.weight(1f)) {
-      Text(
-        text = stringResource(Res.string.settings_author),
-        style = ListItemExpressiveDefaults.headlineTextStyle,
-        color = MaterialTheme.colorScheme.onTertiaryContainer,
-      )
-      Text(
-        text = "@sadellie",
-        style = ListItemExpressiveDefaults.supportingTextStyle,
-        color = MaterialTheme.colorScheme.onTertiaryContainer,
-      )
-    }
-
-    val infiniteTransition = rememberInfiniteTransition()
-    val rotation =
-      infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(10_000), RepeatMode.Reverse),
-      )
-    Box(
-      modifier =
-        Modifier.clip(RoundedCornerShape(8.dp))
-          .background(MaterialTheme.colorScheme.tertiaryFixedDim),
-      contentAlignment = Alignment.Center,
-    ) {
-      val backgroundShape = remember {
-        listOf(
-            MaterialShapes.Slanted,
-            MaterialShapes.Cookie4Sided,
-            MaterialShapes.Pill,
-            MaterialShapes.Ghostish,
-            MaterialShapes.Gem,
-            MaterialShapes.Arch,
-          )
-          .random()
-      }
-      Box(
-        modifier =
-          Modifier.rotate(rotation.value)
-            .padding(8.dp)
-            .clip(backgroundShape.toShape())
-            .background(Brush.verticalGradient(listOf(Color(BG_TOP), Color(BG_BOTTOM))))
-            .size(36.dp)
-      )
-      Box(
-        modifier =
-          Modifier.clip(CircleShape)
-            .background(Brush.verticalGradient(listOf(Color(FG_TOP), Color(FG_BOTTOM))))
-            .size(18.dp)
-      )
-    }
-  }
-}
-
-private const val BG_TOP = 0xFF3E0077
-private const val BG_BOTTOM = 0xFF2B002B
-private const val FG_TOP = 0xFFD329D1
-private const val FG_BOTTOM = 0xFF30003C
 
 @Preview
 @Composable
