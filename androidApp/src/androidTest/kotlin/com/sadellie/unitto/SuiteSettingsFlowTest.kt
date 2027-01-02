@@ -2,9 +2,13 @@
 package com.sadellie.unitto
 
 import android.view.KeyEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -13,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.core.os.LocaleListCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -93,12 +98,19 @@ class SuiteSettingsFlowTest {
             awaitTag("suite_settings_header")
           }
 
-          tap("suite_settings_vibration")
-          compose.waitUntil(10_000L) { runBlocking { repo.appPrefs.first().enableVibrations } != original.enableVibrations }
-          assertEquals(!original.enableVibrations, runBlocking { repo.appPrefs.first().enableVibrations })
-          tap("suite_settings_keep_screen_on")
-          compose.waitUntil(10_000L) { runBlocking { repo.appPrefs.first().enableKeepScreenOn } != original.enableKeepScreenOn }
-          assertEquals(!original.enableKeepScreenOn, runBlocking { repo.appPrefs.first().enableKeepScreenOn })
+          val vibrationBefore = runBlocking { repo.appPrefs.first().enableVibrations }
+          toggle("suite_settings_vibration", vibrationBefore)
+          try {
+            compose.waitUntil(10_000L) { runBlocking { repo.appPrefs.first().enableVibrations } != vibrationBefore }
+          } catch (error: Throwable) {
+            screenshot("00-toggle-failure")
+            throw error
+          }
+          assertEquals(!vibrationBefore, runBlocking { repo.appPrefs.first().enableVibrations })
+          val screenBefore = runBlocking { repo.appPrefs.first().enableKeepScreenOn }
+          toggle("suite_settings_keep_screen_on", screenBefore)
+          compose.waitUntil(10_000L) { runBlocking { repo.appPrefs.first().enableKeepScreenOn } != screenBefore }
+          assertEquals(!screenBefore, runBlocking { repo.appPrefs.first().enableKeepScreenOn })
 
           // Manual update and reporting are real callbacks, not imaginary destinations.
           compose.onNodeWithTag("suite_settings_auto_update").performScrollTo().assertIsDisplayed()
@@ -158,6 +170,7 @@ class SuiteSettingsFlowTest {
   }
 
   private fun tap(tag: String) {
+    dismissLauncherAnr()
     println("SuiteSettings: tapping $tag")
     compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().performClick()
   }
@@ -167,7 +180,33 @@ class SuiteSettingsFlowTest {
     compose.waitForIdle()
   }
 
+  private fun toggle(tag: String, before: Boolean) {
+    dismissLauncherAnr()
+    println("SuiteSettings: toggling $tag, before=$before")
+    val node = compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+    if (before) node.assertIsOn() else node.assertIsOff()
+    // Exercise the accessible whole-row toggle action, not an internal ViewModel call.
+    node.performSemanticsAction(SemanticsActions.OnClick) { it.invoke() }
+  }
+
+  private fun dismissLauncherAnr() {
+    // The disposable Google APIs emulator can show a Pixel Launcher ANR while
+    // Numera is running. Close only that unrelated launcher dialog; never dismiss
+    // or suppress a Numera error. Capture and test Numera unobscured.
+    val window = InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow ?: return
+    if (window.findAccessibilityNodeInfosByText("Pixel Launcher isn't responding").isEmpty()) return
+    val close = window.findAccessibilityNodeInfosByText("Close app").firstOrNull()
+    if (close != null) {
+      var actionNode: AccessibilityNodeInfo? = close
+      while (actionNode != null && !actionNode.isClickable) actionNode = actionNode.parent
+      check(actionNode?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true)
+      println("SuiteSettings: closed unrelated Pixel Launcher ANR")
+      compose.waitForIdle()
+    }
+  }
+
   private fun screenshot(name: String) {
+    dismissLauncherAnr()
     compose.waitForIdle()
     // Store screenshots outside app data so Gradle may uninstall the test app
     // afterwards without losing the images. The emulator contains only test data.

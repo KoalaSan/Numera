@@ -59,6 +59,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
+            adb shell am force-stop com.google.android.apps.nexuslauncher
             mkdir -p settings-screenshots/normal settings-screenshots/large-text
             bash -c 'bash gradlew :androidApp:connectedDebugAndroidTest --no-daemon; status=$?; adb pull /data/local/tmp/numera-settings-evidence/. settings-screenshots/normal/ || true; exit $status'
             test -s settings-screenshots/normal/01-settings-light-es.png
