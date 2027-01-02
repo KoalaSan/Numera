@@ -1,0 +1,58 @@
+name: Verify Numera signed upgrade (test only)
+on:
+  push:
+    branches:
+      - suite/numera-0.1.3-upgrade-verification
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch candidate from the authorized signing run
+        uses: actions/download-artifact@v4
+        with:
+          name: Numera-signed-release-candidate-4
+          run-id: 53296665423
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Fetch exact previous public stable release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir previous upgrade-evidence
+          base=https://github.com/KoalaSan/Numera/releases/download/v0.1.2
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 "$base/Numera-0.1.2.apk" -o previous/Numera-0.1.2.apk
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 120 "$base/update.json" -o previous/update.json
+          printf '%s  %s\n' b1b102a91ae5f523b5221653de4b0132d0e571e5e29d9b571f3161f58f258ce6 previous/Numera-0.1.2.apk bc9400c351f1d87a5779d62a16d24f09fc9aea050a1eb64fb4364ead88aa69b4 previous/update.json | sha256sum --check
+      - name: Install Android build tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;36.0.0"'
+      - name: Verify APK metadata, SHA-256, package, version and certificate continuity
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          python3 scripts/verify_signed_upgrade_assets.py --aapt "$tools/aapt" --apksigner "$tools/apksigner" --zipalign "$tools/zipalign"
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install prior APK, set preference, install candidate, launch normally
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: python3 scripts/verify_signed_upgrade_device.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Numera-0.1.3-upgrade-verification
+          path: upgrade-evidence/
+          if-no-files-found: warn
+          retention-days: 7
