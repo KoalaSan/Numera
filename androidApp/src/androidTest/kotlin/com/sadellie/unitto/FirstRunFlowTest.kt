@@ -82,10 +82,8 @@ class FirstRunFlowTest {
   }
 
   private fun openWelcome(): ActivityScenario<MainActivity> {
-    // CI runs against the freshly-installed debug APK. Do not query GitHub during UI tests.
+    // CI runs against the freshly-installed debug APK; its automatic updater is disabled.
     assertTrue(marker.edit().remove(FIRST_RUN_COMPLETED).commit())
-    context.getSharedPreferences("suite_updates", Context.MODE_PRIVATE).edit()
-      .putLong("last_checked", System.currentTimeMillis()).commit()
     val scenario = ActivityScenario.launch(MainActivity::class.java)
     compose.waitUntil(20_000L) {
       compose.onAllNodesWithTag("numera_welcome_title").fetchSemanticsNodes().isNotEmpty()

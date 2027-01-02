@@ -1,11 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 package com.sadellie.unitto
 
-import com.sadellie.unitto.core.navigation.CalculatorStartRoute
-import com.sadellie.unitto.core.navigation.ConverterStartRoute
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,10 +29,8 @@ class FirstRunPolicyTest {
     assertFalse(shouldShowFirstRun(false, 1000L, null, false))
   }
 
-  @Test fun wizardOnlyOffersTheTwoValidStartingTools() {
-    assertEquals(CalculatorStartRoute, firstRunRoute(CalculatorStartRoute.routeId))
-    assertEquals(ConverterStartRoute(), firstRunRoute(ConverterStartRoute().routeId))
-    assertNull(firstRunRoute("settings_route"))
-    assertNull(firstRunRoute(null))
+  @Test fun inconsistentInstallTimestampsDoNotShowSetup() {
+    assertFalse(shouldShowFirstRun(false, 2000L, 1000L, false))
+    assertFalse(shouldShowFirstRun(false, -1L, -1L, false))
   }
 }

@@ -28,6 +28,7 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.toKmpUri
 import com.sadellie.unitto.core.datastore.UserPreferencesRepository
@@ -76,9 +79,21 @@ internal class MainActivity : AppCompatActivity(), KoinComponent {
       var initialRouteId by rememberSaveable { mutableStateOf<String?>(null) }
       val prefs = userPrefsRepository.appPrefs.collectAsStateWithLifecycle(null).value
 
-      // Do not put an update prompt on top of the first-run configuration.
-      LaunchedEffect(welcomePending) {
-        if (!welcomePending) SuiteUpdates.attach(this@MainActivity, "KoalaSan/Numera")
+      // Check on entry to the foreground, including when returning from Home.
+      // Adding the observer after setup also checks immediately in the current session.
+      DisposableEffect(welcomePending) {
+        val observer = LifecycleEventObserver { _, event ->
+          if (event == Lifecycle.Event.ON_START) {
+            SuiteUpdates.attach(
+              this@MainActivity,
+              "KoalaSan/Numera",
+              canInstall = { lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) },
+            )
+          }
+        }
+        // Do not put an update prompt on top of the first-run configuration.
+        if (!welcomePending) lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
       }
 
       LaunchedEffect(prefs?.enableKeepScreenOn) {
