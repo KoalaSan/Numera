@@ -18,6 +18,7 @@
 
 package com.sadellie.unitto
 
+import android.content.pm.PackageInfo
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
@@ -25,10 +26,18 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eygraber.uri.toKmpUri
 import com.sadellie.unitto.core.datastore.UserPreferencesRepository
@@ -42,6 +51,8 @@ import com.sadellie.unitto.core.ui.LocalSuiteUpdateCheck
 import com.sadellie.unitto.core.ui.LocalSuiteReport
 import es.koalasan.suite.report.SuiteReports
 import es.koalasan.suite.update.SuiteUpdates
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -51,13 +62,39 @@ internal class MainActivity : AppCompatActivity(), KoinComponent {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
-    SuiteUpdates.attach(this, "KoalaSan/Numera")
     val uri = intent.data
     val deepLinkRoute = uri?.let { Route.extractRouteFromDeeplink(uri.toKmpUri()) }
     val userPrefsRepository by inject<UserPreferencesRepository>()
+    val welcomePrefs = getSharedPreferences(FIRST_RUN_PREFS, MODE_PRIVATE)
+    val install = installedPackageInfo()
+    val showWelcome = shouldShowFirstRun(
+      completed = welcomePrefs.getBoolean(FIRST_RUN_COMPLETED, false),
+      firstInstallTime = install?.firstInstallTime,
+      lastUpdateTime = install?.lastUpdateTime,
+      hasDeepLink = deepLinkRoute != null,
+    )
 
     setContent {
+      var welcomePending by rememberSaveable { mutableStateOf(showWelcome) }
+      var initialRouteId by rememberSaveable { mutableStateOf<String?>(null) }
       val prefs = userPrefsRepository.appPrefs.collectAsStateWithLifecycle(null).value
+
+      // Check on entry to the foreground, including when returning from Home.
+      // Adding the observer after setup also checks immediately in the current session.
+      DisposableEffect(welcomePending) {
+        val observer = LifecycleEventObserver { _, event ->
+          if (event == Lifecycle.Event.ON_START) {
+            SuiteUpdates.attach(
+              this@MainActivity,
+              "KoalaSan/Numera",
+              canInstall = { lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) },
+            )
+          }
+        }
+        // Do not put an update prompt on top of the first-run configuration.
+        if (!welcomePending) lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+      }
 
       LaunchedEffect(prefs?.enableKeepScreenOn) {
         val enableKeepScreenOn = prefs?.enableKeepScreenOn ?: return@LaunchedEffect
@@ -81,8 +118,48 @@ internal class MainActivity : AppCompatActivity(), KoinComponent {
         LocalSuiteUpdateCheck provides { SuiteUpdates.checkNow(this@MainActivity, "KoalaSan/Numera") },
         LocalSuiteReport provides { SuiteReports.show(this@MainActivity, "KoalaSan/Numera") },
       ) {
-        App(deepLinkRoute, prefs)
+        val welcomeContent: (@Composable () -> Unit)? = if (welcomePending) {
+          {
+            val calculator = userPrefsRepository.calculatorPrefs.collectAsStateWithLifecycle(null).value
+            if (prefs != null && calculator != null) {
+              NumeraWelcomeScreen(
+                initialStartRoute = prefs.startingScreen.routeId,
+                initialRadians = calculator.radianMode,
+                initialVibrations = prefs.enableVibrations,
+                onFinish = { selection ->
+                  if (selection != null) {
+                    val startRoute = firstRunRoute(selection.startRouteId)
+                    if (startRoute != null && startRoute != prefs.startingScreen) {
+                      userPrefsRepository.updateStartingScreen(startRoute.routeId)
+                    }
+                    if (selection.radians != calculator.radianMode) {
+                      userPrefsRepository.updateRadianMode(selection.radians)
+                    }
+                    if (selection.vibrations != prefs.enableVibrations) {
+                      userPrefsRepository.updateVibrations(selection.vibrations)
+                    }
+                    initialRouteId = startRoute?.routeId
+                  }
+                  // Skipping records completion but never writes an application preference.
+                  withContext(Dispatchers.IO) {
+                    check(welcomePrefs.edit().putBoolean(FIRST_RUN_COMPLETED, true).commit())
+                  }
+                  welcomePending = false
+                },
+              )
+            }
+          }
+        } else null
+        App(
+          deepLinkRoute = deepLinkRoute ?: firstRunRoute(initialRouteId),
+          prefs = prefs,
+          welcomeContent = welcomeContent,
+        )
       }
     }
   }
+
+  @Suppress("DEPRECATION")
+  private fun installedPackageInfo(): PackageInfo? =
+    runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
 }

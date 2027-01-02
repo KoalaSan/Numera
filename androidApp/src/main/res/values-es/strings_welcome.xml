@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="numera_welcome_title">Te damos la bienvenida</string>
+    <string name="numera_welcome_intro">Calcula y convierte unidades a tu manera. Configura lo básico en un minuto, sin crear una cuenta.</string>
+    <string name="numera_welcome_start">¿Con qué quieres empezar?</string>
+    <string name="numera_welcome_keep_current">Conservaremos tu pantalla de inicio actual si no eliges otra.</string>
+    <string name="numera_welcome_calculator">Calculadora</string>
+    <string name="numera_welcome_calculator_detail">Operaciones rápidas y funciones científicas.</string>
+    <string name="numera_welcome_converter">Conversor de unidades</string>
+    <string name="numera_welcome_converter_detail">Convierte medidas y magnitudes.</string>
+    <string name="numera_welcome_angle">Unidades de ángulo</string>
+    <string name="numera_welcome_degrees">Grados (DEG)</string>
+    <string name="numera_welcome_degrees_detail">Ángulos habituales, de 0° a 360°.</string>
+    <string name="numera_welcome_radians">Radianes (RAD)</string>
+    <string name="numera_welcome_radians_detail">Ángulos expresados en múltiplos de π.</string>
+    <string name="numera_welcome_vibration">Vibración al tocar</string>
+    <string name="numera_welcome_vibration_detail">Respuesta táctil en controles compatibles.</string>
+    <string name="numera_welcome_settings_hint">Puedes cambiar estas opciones, el estilo y el formato numérico más tarde desde Ajustes o la calculadora. Busca actualizaciones desde Ajustes sin salir de Numera.</string>
+    <string name="numera_welcome_save_error">No se pudo guardar la configuración. Inténtalo otra vez o continúa sin cambiarla.</string>
+    <string name="numera_welcome_saving">Guardando…</string>
+    <string name="numera_welcome_continue">Empezar</string>
+    <string name="numera_welcome_skip">Omitir configuración</string>
+</resources>

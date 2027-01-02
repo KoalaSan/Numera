@@ -8,22 +8,27 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.io.File
-import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.lang.ref.WeakReference
 import java.util.Locale
+import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 
 /** Public GitHub Releases only. No account, telemetry or access to personal content. */
 object SuiteUpdates {
-    private const val INTERVAL = 6L * 60L * 60L * 1000L
     private const val APK_LIMIT = 256L * 1024L * 1024L
     private val busy = java.util.Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
+    // Only process-local throttling: a fresh launch is never delayed by a check from yesterday.
+    private val lastAttempts = ConcurrentHashMap<String, AutoUpdateAttempt>()
+    // Accessed only from ui() on the main thread; weak keys and values do not retain activities.
+    private val prompts = WeakHashMap<Activity, WeakReference<AlertDialog>>()
     private val validRepo = Regex("KoalaSan/[A-Za-z0-9._-]+")
     private val safeTag = Regex("v[0-9]+(?:\\.[0-9]+){1,3}")
     private val safeAsset = Regex("[A-Za-z0-9._-]+\\.apk")
@@ -34,36 +39,51 @@ object SuiteUpdates {
     private fun spanish(): Boolean = Locale.getDefault().language == "es"
     private fun txt(es: String, en: String): String = if (spanish()) es else en
 
-    @JvmStatic fun attach(activity: Activity, repo: String, canInstall: () -> Boolean = { true }) = check(activity, repo, false, canInstall)
+    @JvmStatic fun attach(activity: Activity, repo: String, canInstall: () -> Boolean = { true }) {
+        // Test/debug packages can never install the public production package.
+        if (!activity.packageName.endsWith(".debug")) check(activity, repo, false, canInstall)
+    }
     @JvmStatic fun checkNow(activity: Activity, repo: String, canInstall: () -> Boolean = { true }) = check(activity, repo, true, canInstall)
 
     private fun check(a: Activity, repo: String, manual: Boolean, canInstall: () -> Boolean) {
         require(validRepo.matches(repo))
         val prefs = a.getSharedPreferences("suite_updates", Activity.MODE_PRIVATE)
-        val now = System.currentTimeMillis()
-        val last = prefs.getLong("last_checked", 0L)
-        if (!manual && now >= last && now - last < INTERVAL) return
+        if (!shouldCheckUpdate(manual, lastAttempts[a.packageName], SystemClock.elapsedRealtime())) return
         if (!busy.add(a.packageName)) return
         Thread({
+            var failed = false
             try {
                 val current = installed(a)
                 val update = resolve(repo, a.packageName, version(current))
-                prefs.edit().putLong("last_checked", now).apply()
                 if (update == null) {
                     if (manual) ui(a) { message(a, txt("Sin actualizaciones", "No updates"), txt("No hay una versión más reciente disponible para esta instalación.", "No newer version is available for this installation.")) }
-                } else if (manual || prefs.getLong("dismissed_version", -1) != update.version) {
+                } else if (shouldOfferUpdate(manual, update.version,
+                        prefs.getLong("dismissed_version", -1L),
+                        prefs.getLong("dismissed_at", 0L), System.currentTimeMillis())) {
                     ui(a) {
-                        if (!canInstall()) return@ui
-                        AlertDialog.Builder(a).setTitle(txt("Nueva actualización", "Update available"))
+                        if (!canInstall() || prompts[a]?.get()?.isShowing == true) return@ui
+                        val postpone = {
+                            prefs.edit().putLong("dismissed_version", update.version)
+                                .putLong("dismissed_at", System.currentTimeMillis()).apply()
+                        }
+                        val dialog = AlertDialog.Builder(a).setTitle(txt("Nueva actualización", "Update available"))
                             .setMessage(txt("Versión ${update.name}. Descárgala e instálala sin salir de la aplicación.", "Version ${update.name}. Download and install it without opening GitHub."))
-                            .setNegativeButton(txt("Más tarde", "Later")) { _, _ -> prefs.edit().putLong("dismissed_version", update.version).apply() }
-                            .setPositiveButton(txt("Descargar", "Download")) { _, _ -> if (canInstall()) download(a, update, canInstall) }
-                            .show()
+                            .setNegativeButton(txt("Más tarde", "Later")) { _, _ -> postpone() }
+                            .setPositiveButton(txt("Actualizar ahora", "Update now")) { _, _ -> if (canInstall()) download(a, update, canInstall) }
+                            .setOnCancelListener { postpone() }
+                            .create()
+                        prompts[a] = WeakReference(dialog)
+                        dialog.setOnDismissListener { prompts.remove(a) }
+                        dialog.show()
                     }
                 }
             } catch (_: Exception) {
+                failed = true
                 if (manual) ui(a) { message(a, txt("No se pudo comprobar", "Update check failed"), txt("Comprueba tu conexión e inténtalo de nuevo. No se ha modificado la aplicación.", "Check your connection and try again. Your application was not changed.")) }
-            } finally { busy.remove(a.packageName) }
+            } finally {
+                lastAttempts[a.packageName] = AutoUpdateAttempt(SystemClock.elapsedRealtime(), failed)
+                busy.remove(a.packageName)
+            }
         }, "suite-update-check").start()
     }
 
