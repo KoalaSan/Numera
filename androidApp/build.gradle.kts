@@ -36,6 +36,7 @@ kotlin {
     implementation(libs.androidx.core.core.ktx)
     implementation(libs.androidx.appcompat.appcompat)
     implementation(libs.com.eygraber.uri.kmp)
+    implementation(libs.org.jetbrains.compose.foundation.foundation)
     implementation(libs.org.jetbrains.compose.material3.material3)
     implementation(libs.org.jetbrains.compose.material3.material3.window.size)
     implementation(libs.androidx.lifecycle.lifecycle.runtime.compose)
@@ -53,6 +54,7 @@ android {
     applicationId = "es.koalasan.numera"
     minSdk = 23
     targetSdk = 36
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     versionCode = libs.versions.versionCode.get().toInt()
     versionName = libs.versions.versionName.get()
     androidResources.localeFilters +=
@@ -110,4 +112,11 @@ android {
   packaging.resources.excludes.add("/META-INF/{AL2.0,LGPL2.1}")
 }
 
-dependencies { coreLibraryDesugaring(libs.com.android.tools.desugar.jdk.libs) }
+dependencies {
+  coreLibraryDesugaring(libs.com.android.tools.desugar.jdk.libs)
+  testImplementation(libs.junit.junit)
+  androidTestImplementation(libs.androidx.test.core)
+  androidTestImplementation(libs.androidx.test.ext.junit.ktx)
+  androidTestImplementation(libs.androidx.test.runner)
+  androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+}

@@ -61,6 +61,7 @@ import com.sadellie.unitto.core.ui.EmptyScreen
 import com.sadellie.unitto.core.ui.ListHeader
 import com.sadellie.unitto.core.ui.ListItemExpressive
 import com.sadellie.unitto.core.ui.ListItemExpressiveDefaults
+import com.sadellie.unitto.core.ui.LocalSuiteUpdateCheck
 import com.sadellie.unitto.core.ui.LocalPlatform
 import com.sadellie.unitto.core.ui.Platform
 import com.sadellie.unitto.core.ui.ScaffoldWithLargeTopBar
@@ -84,6 +85,8 @@ import unitto.core.common.generated.resources.settings_about_unitto_support
 import unitto.core.common.generated.resources.settings_additional
 import unitto.core.common.generated.resources.settings_backup
 import unitto.core.common.generated.resources.settings_backup_support
+import unitto.core.common.generated.resources.settings_check_updates
+import unitto.core.common.generated.resources.settings_check_updates_support
 import unitto.core.common.generated.resources.settings_calculator_support
 import unitto.core.common.generated.resources.settings_clear_cache
 import unitto.core.common.generated.resources.settings_converter_support
@@ -213,13 +216,24 @@ private fun SettingsScreen(
         shape = ListItemExpressiveDefaults.lastShape,
       )
       ListHeader(stringResource(Res.string.settings_additional))
+      LocalSuiteUpdateCheck.current?.let { checkNow ->
+        ListItemExpressive(
+          icon = Symbols.NewReleases,
+          headlineText = stringResource(Res.string.settings_check_updates),
+          supportingText = stringResource(Res.string.settings_check_updates_support),
+          onClick = checkNow,
+          shape = ListItemExpressiveDefaults.firstShape,
+        )
+      }
       ListItemExpressive(
         icon = Symbols.Vibration,
         headlineText = stringResource(Res.string.settings_vibrations),
         supportingText = stringResource(Res.string.settings_vibrations_support),
         switchState = uiState.enableVibrations,
         onSwitchChange = updateVibrations,
-        shape = ListItemExpressiveDefaults.firstShape,
+        shape =
+          if (LocalSuiteUpdateCheck.current == null) ListItemExpressiveDefaults.firstShape
+          else ListItemExpressiveDefaults.middleShape,
       )
       ListItemExpressive(
         icon = Symbols.BacklightHigh,

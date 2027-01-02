@@ -42,7 +42,11 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun ComponentActivity.App(deepLinkRoute: Route?, prefs: AppPreferences?) {
+internal fun ComponentActivity.App(
+  deepLinkRoute: Route?,
+  prefs: AppPreferences?,
+  welcomeContent: (@Composable () -> Unit)? = null,
+) {
   val themmoController = rememberUnittoThemmoController(prefs ?: return)
   Themmo(
     themmoController = themmoController,
@@ -58,15 +62,19 @@ internal fun ComponentActivity.App(deepLinkRoute: Route?, prefs: AppPreferences?
     val mContext = LocalContext.current
     val backgroundColor = MaterialTheme.colorScheme.surfaceContainer
     val isDarkThemeEnabled = remember(backgroundColor) { backgroundColor.isDark() }
-    val shortcutsScope = rememberCoroutineScope()
-    val backStack = rememberNavBackStack(deepLinkRoute ?: prefs.startingScreen)
-    MainAppContent(
-      backStack = backStack,
-      onDrawerItemClick = { drawerItem ->
-        shortcutsScope.launch { drawerItem.pushDynamicShortcut(mContext) }
-      },
-      themmoController = themmoController,
-    )
+    if (welcomeContent != null) {
+      welcomeContent()
+    } else {
+      val shortcutsScope = rememberCoroutineScope()
+      val backStack = rememberNavBackStack(deepLinkRoute ?: prefs.startingScreen)
+      MainAppContent(
+        backStack = backStack,
+        onDrawerItemClick = { drawerItem ->
+          shortcutsScope.launch { drawerItem.pushDynamicShortcut(mContext) }
+        },
+        themmoController = themmoController,
+      )
+    }
 
     DisposableEffect(isDarkThemeEnabled) {
       applyEdgeToEdgeTheming(isDarkThemeEnabled)

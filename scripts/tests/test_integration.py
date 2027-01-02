@@ -27,11 +27,30 @@ class IntegrationTest(unittest.TestCase):
         self.assertEqual(paths.getroot()[0].tag, 'cache-path')
         self.assertEqual(paths.getroot()[0].get('path'), 'suite-updates/')
         activity = (ROOT / 'androidApp/src/main/kotlin/com/sadellie/unitto/MainActivity.kt').read_text()
-        self.assertIn('SuiteUpdates.attach(this, "KoalaSan/Numera")', activity)
+        self.assertIn('if (!welcomePending) SuiteUpdates.attach(this@MainActivity, "KoalaSan/Numera")', activity)
         self.assertIn('SuiteUpdates.checkNow(this@MainActivity, "KoalaSan/Numera")', activity)
         about = (ROOT / 'feature/settings/src/commonMain/kotlin/com/sadellie/unitto/feature/settings/about/AboutScreen.kt').read_text()
         self.assertIn('LocalSuiteUpdateCheck.current', about)
         self.assertIn('onClick = checkNow', about)
+        settings = (ROOT / 'feature/settings/src/commonMain/kotlin/com/sadellie/unitto/feature/settings/SettingsScreen.kt').read_text()
+        self.assertIn('LocalSuiteUpdateCheck.current?.let { checkNow ->', settings)
+        self.assertIn('onClick = checkNow', settings)
+
+    def test_onboarding_wiring_and_localization(self):
+        main = ROOT / 'androidApp/src/main'
+        activity = (main / 'kotlin/com/sadellie/unitto/MainActivity.kt').read_text()
+        self.assertIn('shouldShowFirstRun(', activity)
+        self.assertIn('if (selection != null)', activity)
+        self.assertIn('welcomePrefs.edit().putBoolean(FIRST_RUN_COMPLETED, true).commit()', activity)
+        welcome = (main / 'kotlin/com/sadellie/unitto/NumeraWelcomeScreen.kt').read_text()
+        self.assertIn('onClick = { finish(null) }', welcome)
+        self.assertIn('onClick = { finish(FirstRunSelection(', welcome)
+        translations = []
+        for locale in ('values', 'values-es'):
+            xml = ET.parse(main / 'res' / locale / 'strings_welcome.xml')
+            translations.append({item.attrib['name'] for item in xml.getroot()})
+        self.assertEqual(translations[0], translations[1])
+        self.assertIn('numera_welcome_skip', translations[0])
 
     def test_shared_palette_is_fixed_and_complete(self):
         tokens = json.loads((ROOT / 'docs/suite-palette.json').read_text())
