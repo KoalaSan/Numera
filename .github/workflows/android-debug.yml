@@ -59,9 +59,8 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            bash gradlew :androidApp:connectedDebugAndroidTest --no-daemon
             mkdir -p settings-screenshots/normal settings-screenshots/large-text
-            adb pull /data/local/tmp/numera-settings-evidence/. settings-screenshots/normal/
+            bash -c 'bash gradlew :androidApp:connectedDebugAndroidTest --no-daemon; status=$?; adb pull /data/local/tmp/numera-settings-evidence/. settings-screenshots/normal/ || true; exit $status'
             test -s settings-screenshots/normal/01-settings-light-es.png
             adb shell settings put system font_scale 1.3
             bash gradlew :androidApp:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.sadellie.unitto.SuiteSettingsFlowTest --no-daemon

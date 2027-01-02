@@ -37,18 +37,23 @@ class SuiteSettingsFlowTest {
     val instrumentation = InstrumentationRegistry.getInstrumentation()
     val oldLocale = AppCompatDelegate.getApplicationLocales()
     // Locale switch is confined to the test process and restored afterwards.
-    instrumentation.runOnMainSync {
-      AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("es"))
-    }
     try {
       ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-        compose.waitUntil(20_000L) {
-          compose.onAllNodesWithTag("numera_welcome_title").fetchSemanticsNodes().isNotEmpty() ||
-            runCatching { compose.onNodeWithContentDescription("Abrir menú").fetchSemanticsNode() }.isSuccess
+        scenario.onActivity { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("es")) }
+        println("SuiteSettings: waiting for Spanish UI after activity locale change")
+        try {
+          compose.waitUntil(20_000L) {
+            compose.onAllNodesWithTag("numera_welcome_title").fetchSemanticsNodes().isNotEmpty() ||
+              runCatching { compose.onNodeWithContentDescription("Abrir menú").fetchSemanticsNode() }.isSuccess
+          }
+        } catch (error: Throwable) {
+          screenshot("00-locale-failure")
+          throw error
         }
         if (compose.onAllNodesWithTag("numera_welcome_title").fetchSemanticsNodes().isNotEmpty()) {
           compose.onNodeWithTag("numera_welcome_skip").performScrollTo().performClick()
         }
+        println("SuiteSettings: opening real drawer")
         compose.onNodeWithContentDescription("Abrir menú").performClick()
         compose.onNodeWithText("Ajustes").performClick()
         awaitTag("suite_settings_header")
@@ -148,10 +153,12 @@ class SuiteSettingsFlowTest {
   }
 
   private fun awaitTag(tag: String) {
+    println("SuiteSettings: waiting for $tag")
     compose.waitUntil(20_000L) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
   }
 
   private fun tap(tag: String) {
+    println("SuiteSettings: tapping $tag")
     compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed().performClick()
   }
 

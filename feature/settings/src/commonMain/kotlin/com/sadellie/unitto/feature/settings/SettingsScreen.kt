@@ -121,7 +121,6 @@ private fun SettingsScreen(
   clearCache: () -> Unit,
 ) {
   val linkOpener = rememberLinkOpener()
-  val checkNow = LocalSuiteUpdateCheck.current
   val report = LocalSuiteReport.current
   ScaffoldWithLargeTopBar(
     title = stringResource(Res.string.settings_title),
@@ -200,7 +199,7 @@ private fun SettingsScreen(
         )
       }
       SuiteSettingsSection(stringResource(Res.string.suite_settings_updates)) {
-        if (checkNow != null) {
+        LocalSuiteUpdateCheck.current?.let { checkNow ->
           SuiteSettingsInfo(
             title = stringResource(Res.string.suite_settings_automatic_updates),
             subtitle = stringResource(Res.string.suite_settings_automatic_updates_support),
